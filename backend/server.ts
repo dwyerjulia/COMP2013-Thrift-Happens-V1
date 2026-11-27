@@ -42,7 +42,7 @@ server.get("/data", async (request, response) => {
     }
 })
 
-//Post route to add a clothing item to the DB
+//POST route to add a clothing item to the DB
 server.post("/data", async (request, response) => {
     const {id, name, image, fit, category, size, color, description, price, quantity, itemQuantity} = request.body;
     const newArticle = new ClothesItem({
@@ -63,6 +63,19 @@ server.post("/data", async (request, response) => {
         response.status(201).send({message: `The new item with id ${id} has been added successfully`,
         });
     } catch (error) {console.log(error);
+        response.status(500).send(error);
+    }
+});
+
+//DELETE route to delete one clothes article by id
+server.delete("/data:id", async (request, response) => {
+    const id = Number(request.params.id); 
+    //because param will convert the id to a string we have to reconvert it to a number
+    // to abide by the model schema
+    try {
+        await ClothesItem.findOneAndDelete({id});
+        response.status(201).send({message: `Item with the id ${id} has been successfully deleted`})
+    } catch(error) {console.log(error);
         response.status(500).send(error);
     }
 });
